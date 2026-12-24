@@ -54,7 +54,7 @@ def clumsiness(demos: list[Demo]) -> np.ndarray:
     return (np.mean(ranks, axis=0) - 1) / (len(demos) - 1)
 
 
-# --- recording faults -----------------------------------------------------------------
+# --- starting angle, for the follow-up in docs/PLAN.md ----------------------------------
 
 
 def start_angle(d: Demo) -> float:
@@ -65,6 +65,9 @@ def start_angle(d: Demo) -> float:
 
 def angle_group(demos: list[Demo], groups: int = 8) -> np.ndarray:
     return np.array([int(start_angle(d) // (360 / groups)) % groups for d in demos])
+
+
+# --- recording faults -----------------------------------------------------------------
 
 
 def lag(d: Demo, max_lag: int = 12) -> int:

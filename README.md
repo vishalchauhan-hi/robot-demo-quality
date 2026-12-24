@@ -1,1 +1,75 @@
 # robot-demo-quality
+
+Can simple automatic checks find the bad demonstrations in a robot dataset, and does removing them give a better robot?
+
+I tested this on open data: 600 recordings of six people operating a robot arm, on two tasks. I trained 200 small policies on different selections of the recordings and gave each one 100 test trials in simulation.
+
+![Square task, eight test trials](docs/square.gif)
+
+*The first eight test trials of one policy trained on all 300 Square demonstrations. A green bar means success, a red bar means failure. Over all test trials this kind of policy succeeds 70.5% of the time.*
+
+## What I found
+
+**Broken recordings: checking helped on the harder task.** I damaged 30% of the recordings on purpose, with late actions or a frozen object position. The checks caught every late-action recording and about 97% of the frozen ones, and rejected no healthy ones. On Square, training on what passed gave 69.0% success. Removing the same number at random gave 58.0% (difference 11.0 points, 95% interval 5.6 to 16.3). Leaving the damaged recordings in gave 64.9%, and that gap is too small to be sure about (4.1 points, -0.2 to 8.5). On Can the damage made little difference in the first place.
+
+**Clumsy but valid recordings: on Square, removing them did not help.** This was the main comparison, and the answer was no. The score separates experienced from inexperienced operators well, but the 200 "cleanest" demonstrations gave 63.4% success, about the same as 200 random ones (62.8%) and worse than all 300 (70.5%). On the easier Can task the same choice beat random (97.8% against 93.5%) and matched using everything with a third less data.
+
+**One number did most of the work.** Duration alone tells better from worse operators as well as my five measures together. The five-part score was not clearly better for training either: it won one of four comparisons, lost one, and two were level.
+
+**Ranking people was better than ranking recordings.** On Square, dropping the two least experienced operators gave 71.4%, eight points above dropping the 100 clumsiest recordings, and level with using everything.
+
+![Success rates for every condition](docs/results.png)
+
+*Small dots are single policies, large dots are averages over 8 seeds, bars are 95% intervals. Blue marks the automatic checks. All numbers are in [results/RESULTS.md](results/RESULTS.md).*
+
+FOLLOWUP
+
+## What I would do with this on a real robot
+
+- Reject broken recordings automatically. It is cheap and the errors are clear.
+- Do not delete slow but successful demonstrations because a score says so. Train with and without them first.
+- Do not trust ten test trials. 8 out of 10 against 6 out of 10 looks like progress, but Fisher's test gives p = 0.63. Telling 80% from 60% needs about 82 trials each.
+- Train more than one seed. The same data gave between 60% and 76% on Square, depending only on the seed.
+
+## How it works
+
+**Data.** The `Can` and `Square` multi-human sets from [robomimic](https://robomimic.github.io), 300 successful demonstrations each. Operators are graded better, okay or worse. The checks never see these grades.
+
+**Checks for broken recordings.** One compares the commands with the arm's real motion and measures the delay between them. The other looks for an object position that stays frozen while the object is being carried. Normal limits are learned from 40 trusted recordings.
+
+**Clumsiness score.** The average rank of five measures: duration, distance travelled, idle time, regrasps and shake.
+
+![Clumsiness score by operator grade](docs/scores.png)
+
+**Policy.** A small neural network trained by imitation. It reads the positions of the gripper and the object, predicts the next 32 actions, carries out 16, then looks again.
+
+**Testing.** Eight seeds per condition, the same number of training updates for all, and 100 test trials that were not used for any choice. Intervals are over seeds. The [plan](docs/PLAN.md) was written before the main runs, and the follow-up is marked as added later.
+
+## Limits
+
+- Simulation only. The demonstrations are from real people, but the robot in the tests is simulated.
+- The policy reads exact positions, not camera images. Results with images may differ.
+- I added the recording faults myself, and I designed the checks knowing which faults they would face. Real faults will be harder to catch.
+- Can is close to 100%, so it cannot show much improvement.
+- There are many comparisons here. Only one was named as the main one before the runs, so the others are weaker evidence.
+- All policies face the same 100 starting positions, so the intervals do not cover a different set of starts.
+- Eight seeds is enough to see gaps of roughly ten points, not two or three.
+
+## Run it
+
+Needs [uv](https://docs.astral.sh/uv/). The data (about 230 MB) downloads by itself.
+
+```bash
+uv sync
+uv run pytest
+uv run python -m demoq.run --quick   # small check of the whole pipeline
+uv run python -m demoq.run           # everything, a few hours on a laptop
+uv run python -m demoq.report        # tables and figures
+uv run python -m demoq.watch         # the clip above
+```
+
+Finished runs are saved one by one, so the long command can be stopped and started again. To repeat the runs from zero, move `results/runs.jsonl` away first.
+
+## Credits
+
+Data and tasks: Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/abs/2108.03298), CoRL 2021. The simulator is [robosuite](https://robosuite.ai) on [MuJoCo](https://mujoco.org). The code was written with the help of Claude Code. MIT licence.

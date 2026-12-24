@@ -11,10 +11,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import rankdata
 
-from .checks import CLUMSY, broken, clumsiness, fit_limits
+from .checks import CLUMSY, angle_group, broken, clumsiness, fit_limits
 from .data import GRADES, ROOT, load
 from .faults import FAULTS, corrupt
-from .run import OUT, PART_A, PART_B
+from .run import FOLLOW_UP, OUT, PART_A, PART_B, choose
 from .stats import bootstrap, same_policy_p, trials_needed, wilson
 
 PAIRS = [
@@ -31,6 +31,11 @@ PAIRS = [
     ("damaged, checked", "damaged"),
     ("damaged, checked", "damaged, random"),
     ("damaged, checked", "all"),
+]
+FOLLOW_UP_PAIRS = [
+    ("balanced 200", "checks 200"),
+    ("balanced 200", "random 200"),
+    ("balanced 200", "all"),
 ]
 COLOURS = {"better": "#0072B2", "okay": "#999999", "worse": "#D55E00"}
 plt.rcParams.update(
@@ -87,6 +92,30 @@ def fault_table(task: str, seeds: int = 8) -> dict[str, float]:
     return {k: float(np.mean(v)) for k, v in hits.items()}
 
 
+def angle_table() -> list[str]:
+    """Share of the Square demonstrations each choice keeps, by starting angle of the nut."""
+    demos = load("square")
+    group = angle_group(demos)
+    total = np.bincount(group, minlength=8)
+    out = ["| Kept | " + " | ".join(f"{45 * i} to {45 * i + 45}" for i in range(8)) + " |"]
+    out.append("|" + "---|" * 9)
+    for c in ("checks 200", "grades 200", "balanced 200"):
+        share = np.bincount(angle_group(choose(demos, c, 0)), minlength=8) / total
+        out.append(f"| {c} | " + " | ".join(f"{v:.0%}" for v in share) + " |")
+    # Shuffle the angles to see how often chance alone links them to the score this strongly.
+    score, grade = clumsiness(demos), np.array([d.grade for d in demos])
+    for g in GRADES:
+        score[grade == g] -= score[grade == g].mean()
+    rng = np.random.default_rng(0)
+
+    def spread(groups: np.ndarray) -> float:
+        return float((np.bincount(groups, score, 8) ** 2 / total).sum())
+
+    p = np.mean([spread(rng.permutation(group)) >= spread(group) for _ in range(5000)])
+    out.append(f"\nLink between score and starting angle within grades: permutation p = {p:.3f}.\n")
+    return out
+
+
 def draw_scores() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(9, 3), sharey=True)
     for ax, task in zip(axes, ("square", "can"), strict=True):
@@ -136,19 +165,22 @@ def main() -> None:
     out = []
     for task in ("square", "can"):
         out.append(f"## {task.capitalize()}\n")
-        out.append("| Training data | Demos | Success | 95% interval | Range over seeds | Seeds |")
-        out.append("|---|---|---|---|---|---|")
-        for c in PART_A + PART_B:
+        out.append("| Training data | Demos | Time steps | Success | 95% interval "
+                   "| Range over seeds | Seeds |")  # fmt: skip
+        out.append("|---|---|---|---|---|---|---|")
+        extra = FOLLOW_UP if task == "square" else []
+        for c in PART_A + PART_B + extra:
             rows = table[task, c].values()
             v = [100 * r["success"] for r in rows]
             m, lo, hi = bootstrap(v)
             n = np.mean([r["demos"] for r in rows])
-            out.append(f"| {c} | {n:.0f} | {m:.1f}% | {lo:.1f} to {hi:.1f} "
+            steps = np.mean([r["steps"] for r in rows])
+            out.append(f"| {c} | {n:.0f} | {steps:,.0f} | {m:.1f}% | {lo:.1f} to {hi:.1f} "
                        f"| {min(v):.0f} to {max(v):.0f} | {len(v)} |")  # fmt: skip
         out.append("\nPaired differences in percentage points:\n")
         out.append("| Comparison | Difference | 95% interval |")
         out.append("|---|---|---|")
-        for a, b in PAIRS:
+        for a, b in PAIRS + (FOLLOW_UP_PAIRS if extra else []):
             (m, lo, hi), _ = paired(table, task, a, b)
             out.append(f"| {a} vs {b} | {100 * m:+.1f} | {100 * lo:+.1f} to {100 * hi:+.1f} |")
         out.append("\nHow failed trials ended:\n")
@@ -168,6 +200,8 @@ def main() -> None:
         out.append("| " + " | ".join(fault_table(task)) + " |")
         out.append("|" + "---|" * 3)
         out.append("| " + " | ".join(f"{v:.1%}" for v in fault_table(task).values()) + " |\n")
+    out.append("## Starting angle of the nut (Square)\n")
+    out += angle_table()
     lo8, hi8 = wilson(8, 10)
     lo6, hi6 = wilson(6, 10)
     out.append("## How many trials are enough?\n")
