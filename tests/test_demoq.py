@@ -2,11 +2,11 @@ import numpy as np
 import pytest
 
 from demoq import data
-from demoq.checks import CLUMSY, broken, clumsiness, fit_limits, lag, stuck
+from demoq.checks import CLUMSY, angle_group, broken, clumsiness, fit_limits, lag, stuck
 from demoq.data import Demo
 from demoq.faults import corrupt, late_actions, stuck_object
 from demoq.policy import Config, _axes, chunks, features, train
-from demoq.run import PART_A, PART_B, choose
+from demoq.run import FOLLOW_UP, PART_A, PART_B, choose
 from demoq.stats import bootstrap, same_policy_p, trials_needed, wilson
 
 needs_data = pytest.mark.skipif(not data.path("square").exists(), reason="dataset not downloaded")
@@ -129,3 +129,12 @@ def test_simulator_trials_are_repeatable():
     a = features(sim.reset(3))
     sim.step(np.ones(7))
     np.testing.assert_allclose(features(sim.reset(3)), a, atol=1e-6)
+
+
+@needs_data
+def test_balanced_choice_keeps_every_starting_angle():
+    demos = data.load("square")
+    kept = choose(demos, FOLLOW_UP[0], 0)
+    share = np.bincount(angle_group(kept), minlength=8) / np.bincount(angle_group(demos))
+    assert len({d.name for d in kept}) == 200
+    assert share.max() - share.min() < 0.06

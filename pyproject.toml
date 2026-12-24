@@ -8,7 +8,6 @@ authors = [{ name = "Vishal Chauhan" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "h5py",
-    "imageio",
     "matplotlib",
     "mujoco>=3.3,<3.4",
     "numpy<2.4",

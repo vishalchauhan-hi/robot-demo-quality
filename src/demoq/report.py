@@ -121,7 +121,7 @@ def draw_results(table) -> None:
             ax.plot(v, [y] * len(v), "o", ms=4, color=colour, alpha=0.3, mew=0)
             ax.plot([lo, hi], [y, y], color=colour, lw=2.5)
             ax.plot(mean, y, "o", ms=8, color=colour)
-        ax.set(title=task.capitalize(), xlabel="test success (%)", xlim=(0, 100))
+        ax.set(title=task.capitalize(), xlabel="test success (%)", xlim=(0, 102))
         ax.set_yticks(ticks, order)
         ax.grid(axis="x", alpha=0.3)
     axes[0].invert_yaxis()

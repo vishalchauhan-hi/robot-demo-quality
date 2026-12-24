@@ -46,3 +46,9 @@ Chosen on Square with all 300 demonstrations, 2 tuning seeds and 50 trials each:
 ## Known before writing this
 
 The link between the checks and the operator grades had already been looked at (it needs no training), and showed that duration alone separates the grades about as well as the five measures together. That is why `shortest` is included.
+
+## Added on 25 December 2026, after the 192 planned runs
+
+Choosing by clumsiness score did not beat random choice on Square. Looking for a reason, I compared the starting positions and angles of the chosen demonstrations. Position was the same. The score did depend a little on the starting angle of the nut, so choosing by score removes more demonstrations at some angles than at others.
+
+One extra condition tests this on Square with the same 8 seeds: `balanced 200` ranks demonstrations inside each 45 degree group of starting angles and keeps the cleanest two thirds of every group. If lost angles were the problem, it should beat `checks 200`. This idea came from looking at the results, so it is exploratory. The outcome is reported either way.

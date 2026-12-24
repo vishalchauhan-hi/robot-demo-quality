@@ -57,6 +57,16 @@ def clumsiness(demos: list[Demo]) -> np.ndarray:
 # --- recording faults -----------------------------------------------------------------
 
 
+def start_angle(d: Demo) -> float:
+    """How the object is turned on the table at the start, in degrees from 0 to 360."""
+    x, y, z, w = d.obj_quat[1]  # the first frame can be out of date
+    return float(np.degrees(np.arctan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z))) % 360)
+
+
+def angle_group(demos: list[Demo], groups: int = 8) -> np.ndarray:
+    return np.array([int(start_angle(d) // (360 / groups)) % groups for d in demos])
+
+
 def lag(d: Demo, max_lag: int = 12) -> int:
     """Delay, in steps, that best lines up the commands with the gripper's real motion.
 

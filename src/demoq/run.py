@@ -12,7 +12,7 @@ from multiprocessing import get_context
 import numpy as np
 import torch
 
-from .checks import broken, clumsiness, duration, fit_limits
+from .checks import angle_group, broken, clumsiness, duration, fit_limits
 from .data import ROOT, Demo, download, load
 from .faults import corrupt
 from .policy import Config, rollout, train
@@ -23,6 +23,7 @@ PART_A = ["all"] + [
     f"{how} {n}" for n in (200, 100) for how in ("checks", "shortest", "random", "grades")
 ]
 PART_B = ["damaged", "damaged, checked", "damaged, random"]
+FOLLOW_UP = ["balanced 200"]  # Square only, added after the main results
 
 
 def choose(demos: list[Demo], condition: str, seed: int) -> list[Demo]:
@@ -50,6 +51,14 @@ def choose(demos: list[Demo], condition: str, seed: int) -> list[Demo]:
     if how == "grades":
         wanted = {200: ("better", "okay"), 100: ("better",)}[n]
         return [d for d in demos if d.grade in wanted]
+    if how == "balanced":
+        # Rank inside each starting angle, so that no angle loses more than the others.
+        score, group = clumsiness(demos), angle_group(demos)
+        for g in np.unique(group):
+            here = np.flatnonzero(group == g)
+            order = here[np.argsort(score[here], kind="stable")]
+            score[order] = (np.arange(len(here)) + 0.5) / len(here)
+        return [demos[i] for i in np.argsort(score, kind="stable")[:n]]
     score = clumsiness(demos) if how == "checks" else np.array([duration(d) for d in demos])
     return [demos[i] for i in np.argsort(score, kind="stable")[:n]]
 
@@ -90,7 +99,7 @@ def one_run(job: tuple) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--tasks", nargs="+", default=["square", "can"])
-    p.add_argument("--conditions", nargs="+", default=PART_A + PART_B)
+    p.add_argument("--conditions", nargs="+", default=PART_A + PART_B + FOLLOW_UP)
     p.add_argument("--seeds", type=int, default=8)
     p.add_argument("--trials", type=int, default=100)
     p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 4) - 4))
@@ -113,7 +122,7 @@ def main() -> None:
         for t in a.tasks
         for s in range(a.seeds)
         for c in a.conditions
-        if (t, c, s) not in done
+        if (t, c, s) not in done and (t == "square" or c not in FOLLOW_UP)
     ]
     print(f"{len(jobs)} runs to do, {len(done)} already finished", flush=True)
     with get_context("spawn").Pool(a.workers, maxtasksperchild=4) as pool, out.open("a") as f:
