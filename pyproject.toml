@@ -1,0 +1,38 @@
+[project]
+name = "robot-demo-quality"
+version = "0.1.0"
+description = "Quality checks for human robot demonstrations, tested by training policies on the filtered data"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Vishal Chauhan" }]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "h5py",
+    "imageio",
+    "matplotlib",
+    "mujoco>=3.3,<3.4",
+    "numpy<2.4",
+    "pillow",
+    "robosuite==1.5.1",
+    "scipy",
+    "torch",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/demoq"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
