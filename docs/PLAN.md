@@ -52,3 +52,5 @@ The link between the checks and the operator grades had already been looked at (
 Choosing by clumsiness score did not beat random choice on Square. Looking for a reason, I compared the starting positions and angles of the chosen demonstrations. Position was the same. The score did depend a little on the starting angle of the nut, so choosing by score removes more demonstrations at some angles than at others.
 
 One extra condition tests this on Square with the same 8 seeds: `balanced 200` ranks demonstrations inside each 45 degree group of starting angles and keeps the cleanest two thirds of every group. If lost angles were the problem, it should beat `checks 200`. This idea came from looking at the results, so it is exploratory. The outcome is reported either way.
+
+Outcome: 62.6% against 63.4% for `checks 200` (difference -0.8 points, 95% interval -4.6 to 3.6). The idea was not supported.

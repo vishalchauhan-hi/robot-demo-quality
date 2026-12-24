@@ -22,7 +22,7 @@ I tested this on open data: 600 recordings of six people operating a robot arm, 
 
 *Small dots are single policies, large dots are averages over 8 seeds, bars are 95% intervals. Blue marks the automatic checks. All numbers are in [results/RESULTS.md](results/RESULTS.md).*
 
-FOLLOWUP
+**A reason I tested, and it was wrong.** The score depends slightly on how the nut was turned at the start, so choosing by score removes more recordings at some angles than at others. After seeing the results I trained eight more policies on the cleanest two thirds *at every angle*. They reached 62.6%, no better than before, so lost angles do not explain it. I still do not know why the score fails on Square. One thing I have not ruled out is the amount of data: the cleanest 200 recordings hold about half as many time steps as all 300.
 
 ## What I would do with this on a real robot
 
