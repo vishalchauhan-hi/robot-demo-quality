@@ -1,0 +1,40 @@
+# Plan: training a robot model that sees
+
+Written on 25 December 2026, before any score was known. The text below is as it was then. A third part, on delays that change within a recording, was planned later. It is still running and is left out here. Results are in [README.md](README.md). The runs behind the "earlier sign" were a small pilot and are not in this repository.
+
+## Part 1: healthy recordings
+
+**Question.** Does SmolVLA, a small vision-language-action model, learn our two tasks from camera pictures when the recordings are healthy? This comes first. Without a good healthy score, a later comparison of late, deleted and repaired recordings would mean nothing.
+
+**Data.** The same open recordings as in `robot-demo-quality`: robomimic multi-human `Can` and `Square`, 300 demonstrations each. They have no pictures, but they hold the full simulator state at every step, so the pictures are drawn from that (`make_data.py`). `check_render.py` compares the drawn scene with the recording.
+
+**What the model gets.** Two 256 x 256 pictures (fixed camera and wrist camera), the gripper position, rotation and fingers, and one sentence. It does not get the object position. The earlier project did, so the two scores are not a fair comparison of models.
+
+**Training.** Start from `lerobot/smolvla_base`, LeRobot's own settings, 32 samples at a time, 20,000 steps, saved every 5,000. One seed here, two more in part 2.
+
+**Test.** 200 trials, 20 seconds each. The first 100 starts are the same as in the earlier project. The robot carries out 16 actions before looking again. The final model gives the reported number. It is fixed now, so we cannot pick the luckiest checkpoint afterwards.
+
+## Part 2: repair or delete?
+
+**Question.** Some recordings store the robot's commands too late. The usual answer is to delete them. Is it better to measure the delay and move the commands back?
+
+**Earlier sign.** With a small model that was told the object position (Square, 4 seeds): left in 37.3%, deleted 56.8%, repaired 67.0%, healthy 71.8%. This part asks whether the same holds for a model that works from pictures.
+
+**Damage.** 40 recordings are set aside as known-healthy. In 70% of the other 260, commands are stored 3 to 10 steps (0.15 to 0.5 seconds) too late. The same seed damages the same recordings in every condition.
+
+| Condition | Training set |
+|---|---|
+| healthy | all 300, undamaged (the best case) |
+| left in | damaged recordings used as they are |
+| deleted | recordings that fail the timing check are removed |
+| repaired | the same check, but the delay is measured and undone |
+
+The repair never sees the true delay.
+
+**Task.** Square if its healthy model reaches at least 25% in part 1, otherwise Can, otherwise the test is not run.
+
+**Runs.** Seeds 0, 1 and 2 for each condition, same training steps for all. Seeds are done one after another, so the test is still balanced if it has to stop early.
+
+**Main comparison.** Repaired minus deleted, paired by seed. All results are reported, whichever way they go.
+
+**Limits.** Three seeds give a rough size of the effect, not a final proof. The delay is constant within a recording, which makes it easy to find. Real delays can drift. The repaired set also holds more recordings than the deleted set, and that is the point of repairing, but it means the gain comes from keeping data, not from better data. Everything is simulation.

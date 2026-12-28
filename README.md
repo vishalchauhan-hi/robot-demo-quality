@@ -24,9 +24,18 @@ I tested this on open data: 600 recordings of six people operating a robot arm, 
 
 **A reason I tested, and it was wrong.** The score depends slightly on how the nut was turned at the start, so choosing by score removes more recordings at some angles than at others. After seeing the results I trained eight more policies on the cleanest two thirds *at every angle*. They reached 62.6%, no better than before, so lost angles do not explain it. I still do not know why the score fails on Square. One thing I have not ruled out is the amount of data: the cleanest 200 recordings hold about half as many time steps as all 300.
 
+## Follow-up: repair instead of delete
+
+Throwing broken recordings away also throws away good human work. If only the timing is wrong, it can be measured and undone. I tested this with SmolVLA, a small vision-language-action model that works from camera pictures, on Square with 182 of 300 recordings stored late.
+
+![Repair against delete](docs/vla.png)
+
+Repairing gave 58.2% success and deleting gave 37.3% (difference 20.8 points, 95% interval 18.9 to 22.7, three seeds). Healthy recordings gave 56.0%, about the same as repaired ones. The delays were added by me and stay constant within a recording, so this is the easy case. Details, limits and code are in [vla/](vla/README.md).
+
 ## What I would do with this on a real robot
 
-- Reject broken recordings automatically. It is cheap and the errors are clear.
+- Check every recording for timing errors automatically. It is cheap and the errors are clear.
+- If the delay can be measured, repair the recording. Delete it only when it cannot be repaired.
 - Do not delete slow but successful demonstrations because a score says so. Train with and without them first.
 - Do not trust ten test trials. 8 out of 10 against 6 out of 10 looks like progress, but Fisher's test gives p = 0.63. Telling 80% from 60% needs about 82 trials each.
 - Train more than one seed. The same data gave between 60% and 76% on Square, depending only on the seed.
@@ -48,7 +57,7 @@ I tested this on open data: 600 recordings of six people operating a robot arm, 
 ## Limits
 
 - Simulation only. The demonstrations are from real people, but the robot in the tests is simulated.
-- The policy reads exact positions, not camera images. Results with images may differ.
+- The policy in the main study reads exact positions, not camera images. Only the follow-up uses images.
 - I added the recording faults myself, and I designed the checks knowing which faults they would face. Real faults will be harder to catch.
 - Can is close to 100%, so it cannot show much improvement.
 - There are many comparisons here. Only one was named as the main one before the runs, so the others are weaker evidence.

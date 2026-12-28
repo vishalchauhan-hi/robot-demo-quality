@@ -1,0 +1,19 @@
+[project]
+name = "vla-timing"
+version = "0.1.0"
+description = "Train a vision-language-action model on the robomimic multi-human demonstrations"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "lerobot[smolvla,dataset,training]==0.7.1",
+    "robosuite==1.5.1",
+    "mujoco>=3.3,<3.4",
+    "h5py",
+]
+
+[tool.uv]
+# evdev reads real keyboards and needs a compiler. The simulator does not use it here.
+override-dependencies = ["evdev ; sys_platform == 'never'"]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.ruff]
+line-length = 100

@@ -7,3 +7,8 @@ __pycache__/
 runs/
 data/
 results/quick.jsonl
+vla/sets/
+vla/logs/
+vla/*.log
+vla/scores.jsonl
+vla/check_*.png
