@@ -30,7 +30,9 @@ Throwing broken recordings away also throws away good human work. If only the ti
 
 ![Repair against delete](docs/vla.png)
 
-Repairing gave 58.2% success and deleting gave 37.3% (difference 20.8 points, 95% interval 18.9 to 22.7, three seeds). Healthy recordings gave 56.0%, about the same as repaired ones. The delays were added by me and stay constant within a recording, so this is the easy case. Details, limits and code are in [vla/](vla/README.md).
+Repairing gave 58.2% success and deleting gave 37.3% (difference 20.8 points, 95% interval 18.9 to 22.7, three seeds). Healthy recordings gave 56.0%, about the same as repaired ones. I added the delays myself.
+
+When the delay jumps or drifts during a recording, repairing still beat deleting (56.5% against 38.7%). I also wrote a new repair that finds the delay for every step. It gets the timing much closer, but it did not clearly beat the simple repair with one delay (56.5% against 53.8%, interval of the difference -9.8 to 15.2). Details, limits and code are in [vla/](vla/README.md).
 
 ## What I would do with this on a real robot
 
