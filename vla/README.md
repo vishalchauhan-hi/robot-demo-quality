@@ -101,4 +101,6 @@ The scripts can be stopped and started again. Finished work is skipped. New scor
 
 ## Credits
 
+Project by [Vishal Chauhan](https://vishalchauhan-hi.github.io).
+
 [SmolVLA](https://arxiv.org/abs/2506.01844) and [LeRobot](https://github.com/huggingface/lerobot) by Hugging Face. Data and simulator as in the main project.

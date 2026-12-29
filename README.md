@@ -99,4 +99,6 @@ Finished runs are saved one by one, so the long command can be stopped and start
 
 ## Credits
 
+Project by [Vishal Chauhan](https://vishalchauhan-hi.github.io).
+
 Data and tasks: Mandlekar et al., [What Matters in Learning from Offline Human Demonstrations for Robot Manipulation](https://arxiv.org/abs/2108.03298), CoRL 2021. The simulator is [robosuite](https://robosuite.ai) on [MuJoCo](https://mujoco.org). The code was written with the help of Claude Code. MIT licence.
