@@ -4,6 +4,8 @@ The main project showed that a simple check finds recordings whose commands were
 
 The model is [SmolVLA](https://arxiv.org/abs/2506.01844), a small vision-language-action model. It works from two camera pictures, the gripper position and one sentence. It is not told where the object is.
 
+![300 recordings, three treatments, the same training and the test result](../docs/test.png)
+
 ![Success for each training set](../docs/vla.png)
 
 *Dots are single models, bars are averages over three seeds.*
@@ -21,9 +23,13 @@ All numbers are in [results/RESULTS.md](results/RESULTS.md), the plan is in [PLA
 
 ## When the delay changes
 
-A real delay can jump, for example when a buffer fills up, or drift when two clocks run apart. So I ran the test again with 182 new damaged recordings. In half of them the delay jumps once by at least 3 steps, in the other half it grows slowly from 0 to between 5 and 10 steps.
+A real delay can jump, for example when a buffer fills up, or drift when two clocks run apart. So I ran the test again with 182 recordings damaged in a new way. In half of them the delay jumps once by at least 3 steps, in the other half it grows slowly from 0 to between 5 and 10 steps.
 
 I compared two repairs. The simple one uses one delay for the whole recording, as above. The new one, in [repair.py](repair.py), finds a delay for every step. It learns from the 40 trusted recordings how the gripper answers to commands, checks how well each possible delay explains the motion at each step, and takes the cheapest path through them. Changing the delay has a cost, so quiet moments follow their neighbours. The path search is the well-known Viterbi algorithm.
+
+![How the repair finds a delay that jumps](../docs/path.png)
+
+*One recording in which I made the delay jump from 2 to 8 steps. Dark areas are delays that do not explain the motion. The repair never sees the true delay. It changes a little early here, because both delays fit equally well just before the jump.*
 
 ![Success when the delay changes](../docs/vla_changing.png)
 
@@ -42,7 +48,7 @@ So for delays of this size I would start with the simple repair.
 
 ### Timing test of the repair
 
-Before training any model I measured how far off the commands are after each repair. The settings were chosen on `Can`. These are the numbers for `Square`, as the average error in steps of 0.05 seconds over three seeds with 260 recordings each:
+Before training these models I measured how far off the commands are after each repair. The settings were chosen on `Can`. These are the numbers for `Square`, as the average error in steps of 0.05 seconds over three seeds with 260 recordings each:
 
 | Delay | Not repaired | One delay | Sliding window | Step by step |
 |---|---|---|---|---|
@@ -91,7 +97,7 @@ uv sync
 ./changing.sh | tee changing.log    # delays that change, about a day and a half
 ```
 
-The scripts can be stopped and started again. Finished work is skipped. New scores go to `vla/scores.jsonl`. The table and figure are made from the saved ones in `results/` with `uv run python vla/report.py`, from the main folder. The timing test needs no graphics card: `uv run python vla/test_repair.py square --seeds 1`.
+The scripts can be stopped and started again. Finished work is skipped. New scores go to `vla/scores.jsonl`. The table and figure are made from the saved ones in `results/` with `uv run python vla/report.py`, from the main folder. The explaining pictures come from `vla/figures.py`. The timing test needs no graphics card: `uv run python vla/test_repair.py square --seeds 1`.
 
 ## Credits
 
